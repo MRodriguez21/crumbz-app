@@ -1,4 +1,10 @@
-import type { PaymentMethod, PlaceCreateInput, PlaceKind, ServiceMode } from '@crumbz/shared';
+import {
+  RANKING_MIN_RATERS,
+  type PaymentMethod,
+  type PlaceCreateInput,
+  type PlaceKind,
+  type ServiceMode,
+} from '@crumbz/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
@@ -28,6 +34,8 @@ export const placeKeys = {
       areaId,
       tagSlug,
     ] as const,
+  ranked: (cityId: number | null, tagSlug: string | null) =>
+    ['places', 'ranked', cityId, tagSlug] as const,
 };
 
 const MIN_QUERY = 2;
@@ -289,6 +297,43 @@ export function useExplorePlaces({ cityId, near, areaId, tagSlug }: ExploreFilte
       });
       if (error) throw error;
       return data as unknown as ExplorePlace[];
+    },
+  });
+}
+
+export type RankedPlace = {
+  id: string;
+  slug: string;
+  name: string;
+  kind: PlaceKind;
+  service_modes: ServiceMode[];
+  area_name: string | null;
+  raters: number;
+  avg_rating: number;
+  score: number;
+};
+
+/** Precomputed Bayesian ranking for a city and optional category (ranked_places RPC). */
+export function useRankedPlaces({
+  cityId,
+  tagSlug,
+}: {
+  cityId: number | null;
+  tagSlug: string | null;
+}) {
+  return useQuery({
+    queryKey: placeKeys.ranked(cityId, tagSlug),
+    enabled: cityId != null,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('ranked_places', {
+        p_city_id: cityId!,
+        p_tag_slug: tagSlug ?? undefined,
+        p_min_raters: RANKING_MIN_RATERS,
+      });
+      if (error) throw error;
+      return (data ?? []) as unknown as RankedPlace[];
     },
   });
 }

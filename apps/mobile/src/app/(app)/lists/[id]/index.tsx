@@ -1,0 +1,234 @@
+import { moveItemInOrder } from '@crumbz/shared';
+import { router, useLocalSearchParams } from 'expo-router';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  Pencil,
+  Plus,
+  Share as ShareIos,
+  Share2,
+  Trash2,
+} from 'lucide-react-native';
+import { useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { IconButton } from '@/components/icon-button';
+import { Text } from '@/components/text';
+import { AddPlaceToListSheet } from '@/features/lists/components/add-place-sheet';
+import { ReorderableListItem } from '@/features/lists/components/reorderable-list-item';
+import {
+  useDeleteList,
+  useListDetail,
+  useMoveListItem,
+  useRemoveListItem,
+} from '@/features/lists/queries';
+import { space, useColors } from '@/theme';
+
+const BackIcon = Platform.OS === 'ios' ? ChevronLeft : ArrowLeft;
+const ShareIcon = Platform.OS === 'ios' ? ShareIos : Share2;
+
+export default function ListDetailScreen() {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: list, isPending, isError, refetch } = useListDetail(id);
+  const moveItem = useMoveListItem(id ?? '');
+  const removeItem = useRemoveListItem(id ?? '');
+  const deleteList = useDeleteList();
+
+  const [addSheetOpen, setAddSheetOpen] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/lists'));
+
+  const existingPlaceIds = useMemo(
+    () => new Set((list?.items ?? []).map((i) => i.place_id).filter(Boolean) as string[]),
+    [list?.items],
+  );
+
+  if (isPending) {
+    return (
+      <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top }]}>
+        <View style={styles.appBar}>
+          <IconButton icon={BackIcon} accessibilityLabel="Volver" onPress={back} />
+        </View>
+        <View style={styles.center}>
+          <ActivityIndicator color={c.textMuted} />
+        </View>
+      </View>
+    );
+  }
+
+  if (isError || !list) {
+    return (
+      <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top }]}>
+        <View style={styles.appBar}>
+          <IconButton icon={BackIcon} accessibilityLabel="Volver" onPress={back} />
+        </View>
+        <View style={styles.fallback}>
+          <Text variant="title">
+            {isError ? 'No pudimos cargar la lista' : 'Esta lista ya no existe'}
+          </Text>
+          {isError ? (
+            <Pressable accessibilityRole="button" onPress={() => refetch()}>
+              <Text variant="bodySmall" tone="danger">
+                Toca aquí para reintentar.
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+
+  const count = list.items.length;
+  const meta = [
+    list.is_ranked ? 'Ranking' : 'Lista',
+    list.tag?.name,
+    list.is_public ? 'Pública' : 'Privada',
+    `${count} ${count === 1 ? 'lugar' : 'lugares'}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const handleMove = (itemId: string, toIndex: number) => {
+    const computed = moveItemInOrder(list.items, itemId, toIndex);
+    if (!computed.moved) return;
+    moveItem.mutate({
+      itemId,
+      toIndex,
+      prevId: computed.prevId,
+      nextId: computed.nextId,
+    });
+  };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top }]}>
+      <View style={styles.appBar}>
+        <IconButton icon={BackIcon} accessibilityLabel="Volver" onPress={back} />
+        <View style={styles.appBarEnd}>
+          <IconButton
+            icon={Plus}
+            accessibilityLabel="Agregar lugar a la lista"
+            onPress={() => setAddSheetOpen(true)}
+          />
+          <IconButton
+            icon={Pencil}
+            accessibilityLabel="Editar lista"
+            onPress={() => router.push(`/lists/${list.id}/edit`)}
+          />
+          <IconButton
+            icon={ShareIcon}
+            accessibilityLabel="Compartir lista"
+            // TODO(phase-8): share the public web URL /l/[listId] once public pages exist.
+            onPress={() => Share.share({ message: `${list.title} en crumbz` })}
+          />
+          <IconButton
+            icon={Trash2}
+            accessibilityLabel="Eliminar lista"
+            onPress={() => setConfirmingDelete(true)}
+          />
+        </View>
+      </View>
+
+      <FlatList
+        data={list.items}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text variant="headline" accessibilityRole="header">
+              {list.title}
+            </Text>
+            <Text variant="bodySmall" tone="textMuted" tabular>
+              {meta}
+            </Text>
+            {count > 1 ? (
+              <Text variant="label" tone="textMuted">
+                Mantén presionado el ícono de la izquierda para arrastrar, o usa las flechas para
+                subir y bajar.
+              </Text>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text variant="title">Todavía sin lugares</Text>
+            <Text variant="bodySmall" tone="textMuted">
+              Agrega los lugares que quieras incluir en esta lista.
+            </Text>
+            <View style={styles.ctaRow}>
+              <Button
+                label="Agregar lugar"
+                icon={Plus}
+                variant="outline"
+                onPress={() => setAddSheetOpen(true)}
+              />
+            </View>
+          </View>
+        }
+        renderItem={({ item, index }) => (
+          <ReorderableListItem
+            item={item}
+            index={index}
+            total={count}
+            isRanked={list.is_ranked}
+            first={index === 0}
+            onOpenPlace={(slug) => router.push(`/place/${slug}`)}
+            onMoveTo={(targetIndex) => handleMove(item.id, targetIndex)}
+            onRemove={() => removeItem.mutate(item.id)}
+          />
+        )}
+      />
+
+      <AddPlaceToListSheet
+        visible={addSheetOpen}
+        listId={list.id}
+        existingPlaceIds={existingPlaceIds}
+        onClose={() => setAddSheetOpen(false)}
+      />
+
+      <ConfirmDialog
+        visible={confirmingDelete}
+        title="¿Eliminar esta lista?"
+        message={`Se borrará «${list.title}». Los lugares seguirán en el catálogo.`}
+        confirmLabel="Eliminar"
+        destructive
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          deleteList.mutate(list.id, {
+            onSuccess: () => router.replace('/lists'),
+          });
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  appBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.xs,
+  },
+  appBarEnd: { flexDirection: 'row' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  fallback: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.sm },
+  content: { paddingHorizontal: space.lg, paddingBottom: space.xl },
+  header: { gap: space.xs, paddingBottom: space.lg },
+  empty: { gap: space.sm, paddingVertical: space.lg },
+  ctaRow: { flexDirection: 'row', paddingTop: space.xs },
+});

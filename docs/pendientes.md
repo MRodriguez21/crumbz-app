@@ -2,7 +2,7 @@
 
 Lo que quedó por hacer y por qué. Se actualiza al cerrar cada fase: lo resuelto pasa a «Cerrados» con su fecha, lo nuevo entra en su grupo. Los `TODO(fase-N)` del código apuntan a estas mismas tareas.
 
-Última revisión: 2026-11-18 (Fase 4).
+Última revisión: 2026-11-18 (Fase 5).
 
 ## Bloqueados por algo externo
 
@@ -27,10 +27,10 @@ Pasos para activar: [Lugares → Activar Google Places](places.md#activar-google
 
 | Fase | Pendiente                                                                                                                                    |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5    | Elegir la ubicación en el mapa al crear un lugar (hoy solo con el GPS del teléfono, hay que estar ahí)                                       |
-| 5    | Analítica con PostHog: `search_performed`, `whatsapp_clicked`, `instagram_clicked`, `place_viewed` (falta la clave y el cliente)             |
+| 6    | Elegir la ubicación en el mapa al crear un lugar (hoy solo con el GPS del teléfono, hay que estar ahí)                                       |
+| 6    | Analítica con PostHog: `search_performed`, `whatsapp_clicked`, `instagram_clicked`, `place_viewed` (falta la clave y el cliente)             |
 | 8    | Enlaces a Términos y Privacidad en el inicio de sesión (el texto ya los menciona). **Obligatorio antes de la prueba cerrada de Google Play** |
-| 8    | Compartir la URL web del lugar en vez de solo el nombre                                                                                      |
+| 8    | Compartir la URL web del lugar y de las listas en vez de solo el nombre                                                                      |
 | 9    | Revisar en un iPhone real que todos los textos de permisos salgan en español                                                                 |
 
 ## Verificación pendiente (no es código nuevo)
@@ -65,6 +65,8 @@ Se hacen en la próxima sesión con el emulador.
 
 | Fecha      | Pendiente                                                                      | Cómo se cerró                                                                                         |
 | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| 2026-11-18 | Rankings por ciudad y categoría + refresco con `pg_cron`                       | Selector «Cerca / Los mejores» en Explorar (`ranked_places`, mínimo 3 personas, cron cada 15 min)     |
+| 2026-11-18 | «Quiero ir» y listas personales de lugares ordenables                          | Pestaña Listas, marcador en lugar, hoja «Guardar lugar» y reordenar arrastrando o con «Subir / Bajar» |
 | 2026-11-18 | Puntaje, gasto, pagos y estacionamiento desde las visitas; sin fila de planta  | `place_summary`: puntaje con la última visita de cada persona, gasto de los últimos 12 meses          |
 | 2026-11-18 | Fotos reales y platos más recomendados en la página del lugar                  | Fase 4, probado en el emulador                                                                        |
 | 2026-11-18 | «Cómo llegar» y proveedor de mapas                                             | MapLibre + OpenFreeMap (sin cuenta ni tarjeta); «Cómo llegar» abre la app de mapas del teléfono       |

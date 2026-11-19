@@ -922,6 +922,10 @@ export type Database = {
       }
     }
     Functions: {
+      add_place_to_list: {
+        Args: { p_list_id: string; p_note?: string; p_place_id: string }
+        Returns: string
+      }
       create_place: {
         Args: {
           p_address?: string
@@ -1009,6 +1013,10 @@ export type Database = {
         Args: { p_lat: number; p_lng: number }
         Returns: boolean
       }
+      move_list_item: {
+        Args: { p_item_id: string; p_next_id?: string; p_prev_id?: string }
+        Returns: number
+      }
       next_place_slug: { Args: { p_name: string }; Returns: string }
       place_slug_base: { Args: { p_name: string }; Returns: string }
       place_summary: { Args: { p_place_id: string }; Returns: Json }
@@ -1025,6 +1033,25 @@ export type Database = {
           kind: Database["public"]["Enums"]["place_kind"]
           name: string
           score: number
+          slug: string
+        }[]
+      }
+      ranked_places: {
+        Args: {
+          p_city_id: number
+          p_limit?: number
+          p_min_raters?: number
+          p_tag_slug?: string
+        }
+        Returns: {
+          area_name: string
+          avg_rating: number
+          id: string
+          kind: Database["public"]["Enums"]["place_kind"]
+          name: string
+          raters: number
+          score: number
+          service_modes: Database["public"]["Enums"]["service_mode"][]
           slug: string
         }[]
       }

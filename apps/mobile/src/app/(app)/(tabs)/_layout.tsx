@@ -1,7 +1,7 @@
 import { fontFamily } from '@crumbz/ui';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
-import { Compass, House, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Bookmark, Compass, House, UserRound, type LucideIcon } from 'lucide-react-native';
 
 import { useColors } from '@/theme';
 
@@ -17,12 +17,12 @@ function tabIcon(Icon: LucideIcon) {
 
 const HomeIcon = tabIcon(House);
 const ExploreIcon = tabIcon(Compass);
+const ListsIcon = tabIcon(Bookmark);
 const ProfileIcon = tabIcon(UserRound);
 
 /**
- * Bottom navigation (Material: 3 destinations on a phone). Ink for the active tab,
- * muted for the rest, a hairline instead of a shadow (DESIGN: no elevation).
- * TODO(phase-5): add "Listas" when lists exist.
+ * Bottom navigation: 4 destinations (Inicio, Explorar, Listas, Perfil). Ink for the active
+ * tab, muted for the rest, a hairline instead of a shadow (DESIGN: no elevation).
  */
 export default function TabsLayout() {
   const c = useColors();
@@ -45,6 +45,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Inicio', tabBarIcon: HomeIcon }} />
       <Tabs.Screen name="explore" options={{ title: 'Explorar', tabBarIcon: ExploreIcon }} />
+      <Tabs.Screen name="lists" options={{ title: 'Listas', tabBarIcon: ListsIcon }} />
       <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: ProfileIcon }} />
     </Tabs>
   );

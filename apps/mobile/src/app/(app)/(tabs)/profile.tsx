@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { IconButton } from '@/components/icon-button';
 import { Text } from '@/components/text';
 import { useSignOut } from '@/features/auth/use-sign-out';
+import { useMyLists } from '@/features/lists/queries';
 import { MyVisits } from '@/features/posts/components/my-visits';
 import { PendingVisits } from '@/features/posts/components/pending-visits';
 import { avatarUrl } from '@/features/profile/avatar';
@@ -21,6 +22,7 @@ export default function MyProfileScreen() {
   const insets = useSafeAreaInsets();
   const { data: profile } = useMyProfile();
   const { data: cities } = useCities();
+  const { data: myLists } = useMyLists();
   const signOut = useSignOut();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
 
@@ -31,6 +33,7 @@ export default function MyProfileScreen() {
 
   const stats = [
     { label: 'visitas', value: profile.posts_count },
+    { label: 'listas', value: myLists?.length ?? 0 },
     { label: 'seguidores', value: profile.followers_count },
     { label: 'siguiendo', value: profile.following_count },
   ];

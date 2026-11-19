@@ -17,7 +17,7 @@ La visita (`posts`) es la unidad central. Tablas principales:
 | Seguridad | `blocks`, `reports`                                                    |
 | Rankings  | `place_rankings` (vista materializada, promedio bayesiano)             |
 
-Funciones RPC: `places_nearby(lat, lng, radius_m, max_results)`, `top_places(city_id, tag_slug, min_raters, max_results)`, `search_places(q, city_id, max_results)`, `create_place(...)` (ver [Lugares](places.md)), `create_post(...)`, `place_summary(place_id)` y `explore_places(city_id, lat, lng, area_id, tag_slug, radius_m, limit)`. `import_google_place(...)` solo la ejecuta la Edge Function `places`.
+Funciones RPC: `places_nearby(lat, lng, radius_m, max_results)`, `top_places(city_id, tag_slug, min_raters, max_results)`, `ranked_places(city_id, tag_slug, min_raters, limit)`, `search_places(q, city_id, max_results)`, `create_place(...)` (ver [Lugares](places.md)), `create_post(...)`, `place_summary(place_id)`, `explore_places(city_id, lat, lng, area_id, tag_slug, radius_m, limit)`, `add_place_to_list(list_id, place_id, note)` y `move_list_item(item_id, prev_id, next_id)`. `import_google_place(...)` solo la ejecuta la Edge Function `places`.
 
 Detalle completo: [`CLAUDE.md` §8](../CLAUDE.md) y las migraciones.
 
@@ -57,6 +57,7 @@ Si `db:push` se queda colgado en "Initialising login role…", ver [Solución de
 | `20261118012808_place_summary_spend`      | `place_summary` calcula el gasto con todas las visitas de los últimos 12 meses (no solo la última de cada persona)   |
 | `20261118210159_place_summary_visibility` | `place_summary` devuelve `null` si el lugar no es visible (RLS) e índice para «la última visita de cada persona»     |
 | `20261118212519_explore_bayesian_order`   | `explore_places` ordena por promedio bayesiano (como `place_rankings`), no por el promedio simple                    |
+| `20261119000248_rankings_and_lists`       | Refresco de `place_rankings` cada 15 min (`pg_cron`), `ranked_places`, integridad/privilegios de listas y reordenar  |
 
 ## Seguridad (RLS)
 

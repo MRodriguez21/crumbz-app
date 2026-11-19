@@ -5,7 +5,16 @@ import {
   formatUsdRange,
 } from '@crumbz/shared';
 import { router } from 'expo-router';
-import { ArrowLeft, ChevronLeft, Navigation, Share as ShareIos, Share2 } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Bookmark,
+  ChevronLeft,
+  ListPlus,
+  Navigation,
+  Share as ShareIos,
+  Share2,
+} from 'lucide-react-native';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -21,6 +30,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
 import { Text } from '@/components/text';
+import { AddToListSheet } from '@/features/lists/components/add-to-list-sheet';
+import { useIsPlaceSaved, useToggleSavePlace, type ListPlaceInfo } from '@/features/lists/queries';
 import { PendingVisits } from '@/features/posts/components/pending-visits';
 import { VisitRow, visitMeta } from '@/features/posts/components/visit-row';
 import { photoUrl, thumbPath } from '@/features/posts/photos';
@@ -136,7 +147,19 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
     isError: summaryError,
     refetch: refetchSummary,
   } = usePlaceSummary(place.id);
+  const saved = useIsPlaceSaved(place.id);
+  const toggleSave = useToggleSavePlace();
+  const [listSheetOpen, setListSheetOpen] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  const placeInfo: ListPlaceInfo = {
+    id: place.id,
+    slug: place.slug,
+    name: place.name,
+    kind: place.kind,
+    service_modes: place.service_modes,
+    area: place.area,
+  };
 
   const tagNames = place.tags.map((t) => t.tag?.name).filter(Boolean) as string[];
   const meta = [
@@ -153,12 +176,25 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
     <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top }]}>
       <View style={styles.appBar}>
         <IconButton icon={BackIcon} accessibilityLabel="Volver" onPress={back} />
-        <IconButton
-          icon={ShareIcon}
-          accessibilityLabel="Compartir"
-          // TODO(phase-8): share the public web URL once the place pages exist.
-          onPress={() => Share.share({ message: `${place.name} en crumbz` })}
-        />
+        <View style={styles.appBarEnd}>
+          <IconButton
+            icon={Bookmark}
+            accessibilityLabel={saved ? 'Quitar de quiero ir' : 'Agregar a quiero ir'}
+            active={saved}
+            onPress={() => toggleSave.mutate({ id: place.id, currentlySaved: saved, placeInfo })}
+          />
+          <IconButton
+            icon={ListPlus}
+            accessibilityLabel="Guardar en una lista"
+            onPress={() => setListSheetOpen(true)}
+          />
+          <IconButton
+            icon={ShareIcon}
+            accessibilityLabel="Compartir"
+            // TODO(phase-8): share the public web URL once the place pages exist.
+            onPress={() => Share.share({ message: `${place.name} en crumbz` })}
+          />
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -329,6 +365,12 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
         instagram={place.instagram}
         onPublish={() => router.push(`/visit/${place.slug}`)}
       />
+
+      <AddToListSheet
+        visible={listSheetOpen}
+        place={placeInfo}
+        onClose={() => setListSheetOpen(false)}
+      />
     </View>
   );
 }
@@ -343,6 +385,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: space.xs,
   },
+  appBarEnd: { flexDirection: 'row' },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xl, gap: space.lg },
   header: { gap: space.xs },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },

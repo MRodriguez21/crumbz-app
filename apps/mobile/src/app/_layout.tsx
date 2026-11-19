@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Button } from '@/components/button';
 import { Text } from '@/components/text';
@@ -25,19 +26,21 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ThemeProvider
-          value={{
-            ...base,
-            colors: { ...base.colors, background: c.background, text: c.text, border: c.line },
-          }}
-        >
-          <RootNavigator />
-          <StatusBar style="auto" />
-        </ThemeProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ThemeProvider
+            value={{
+              ...base,
+              colors: { ...base.colors, background: c.background, text: c.text, border: c.line },
+            }}
+          >
+            <RootNavigator />
+            <StatusBar style="auto" />
+          </ThemeProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -88,6 +91,7 @@ function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   error: { flex: 1, justifyContent: 'center', padding: space.xl, gap: space.sm },
   errorAction: { flexDirection: 'row', marginTop: space.lg },
 });

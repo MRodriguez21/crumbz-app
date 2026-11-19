@@ -4,6 +4,14 @@ Registro breve de decisiones que no son obvias leyendo el código. Agrega una en
 
 ---
 
+### 2026-11-18 — Fase 5 (rankings y listas)
+
+- **Rankings dentro de Explorar:** selector «Cerca / Los mejores» que comparte el filtro de categoría. «Los mejores» lee la vista materializada `place_rankings` vía `ranked_places`, refrescada cada 15 minutos con `pg_cron`, y exige al menos 3 personas reales por lugar (`RANKING_MIN_RATERS = 3`) para que una sola nota de 10 no encabece el ranking.
+- **«Quiero ir» (`saves`) y listas personales de lugares (`lists` + `list_items`):** las listas de platos quedan para una fase posterior. La pestaña «Listas» (4 destinos en la barra inferior: Inicio, Explorar, Listas, Perfil) fija «Quiero ir» arriba y muestra debajo los rankings y listas personales del usuario.
+- **Indexación fraccionaria en cliente y servidor:** reordenar calcula el punto medio entre vecinos (`moveItemInOrder` en `@crumbz/shared` para actualización optimista instantánea y `move_list_item` en Postgres, que renormaliza a múltiplos de 1024 cuando se agota la precisión).
+- **Dos formas de reordenar:** arrastrar desde el asa izquierda (`Gesture.Pan` + Reanimated) y flechas accesibles «Subir / Bajar» de un toque en cada fila.
+- **Integridad de listas en servidor:** triggers validan que el ítem coincida con `lists.kind`, limitan a 50 listas por usuario y 100 lugares por lista, y restringen `UPDATE` por columna en `lists`, `list_items` y `saves`.
+
 ### 2026-11-17 — Fase 4 (página del lugar y Explorar)
 
 - **Mapa desde ya, sin Google:** MapLibre con mapas de OpenStreetMap servidos por OpenFreeMap (gratis, sin cuenta ni clave; la atribución de OSM queda visible). Google Maps está bloqueado por la facturación y Mapbox pide cuenta. Cambiar de proveedor es cambiar la URL del estilo.

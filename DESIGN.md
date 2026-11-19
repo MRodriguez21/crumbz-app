@@ -305,7 +305,7 @@ A row of equal-width 4:5 plates with 8px gaps and 12px radius, filled with `phot
 
 A minimal top app bar with no title and no fill: back on the left, page actions on the right, all as icon buttons. Persistent page actions live in the fixed bottom action bar, not in floating buttons.
 
-Three bottom tabs (Inicio, Explorar, Perfil): Lucide icons with Manrope 500 labels at 12px, ink when active and muted when not, a hairline on top and no elevation. Tab screens open with a Headline instead of an app bar.
+Four bottom tabs (Inicio, Explorar, Listas, Perfil): Lucide icons with Manrope 500 labels at 12px, ink when active and muted when not, a hairline on top and no elevation. Tab screens open with a Headline instead of an app bar.
 
 ### Filter Row
 
