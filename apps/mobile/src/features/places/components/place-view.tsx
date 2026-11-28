@@ -353,6 +353,7 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
                   rating={v.rating}
                   thumbUri={v.cover ? photoUrl(thumbPath(v.cover)) : null}
                   excerpt={v.body}
+                  onPress={() => router.push(`/post/${v.id}`)}
                 />
               ))}
             </View>

@@ -4,6 +4,14 @@ Registro breve de decisiones que no son obvias leyendo el código. Agrega una en
 
 ---
 
+### 2026-11-18 — Fase 6 (social: feed, seguir, me gusta y perfiles públicos)
+
+- **Feed de Inicio = personas que sigues + tus propias visitas:** así la pantalla de Inicio se siente viva apenas publicas una visita; si aún no sigues a nadie (`following_count = 0`), muestra un aviso sutil arriba para descubrir personas (`/people`). Paginación por cursor `(created_at, id)` vía `feed_posts` en una sola consulta sin N+1.
+- **Filtro de bloqueos desde la Fase 6:** `feed_posts`, `post_detail`, `search_profiles` y `place_summary` (visitas recientes y fotos) excluyen usuarios presentes en `blocks` desde ya; la UI para bloquear/reportar entra en la Fase 7.
+- **Detalle completo de visita (`/post/[id]`):** una RPC `post_detail` devuelve autor, lugar, fotos, platos, pagos, estacionamiento y «me gusta» en un solo viaje; se abre desde el feed, la página del lugar y los perfiles.
+- **Perfiles públicos (`/user/[username]`) y listas de solo lectura:** muestran visitas recientes y listas públicas (`is_public = true` por RLS). Al abrir la lista pública de otro usuario en `/lists/[id]`, la pantalla oculta controles de edición y reordenamiento.
+- **Tinta para «me gusta» y «seguir»:** el corazón activo y el botón de seguir permanecen en tinta (`text` / `inverse`), respetando la regla de que el verde es solo para conteos de prueba y WhatsApp.
+
 ### 2026-11-18 — Fase 5 (rankings y listas)
 
 - **Rankings dentro de Explorar:** selector «Cerca / Los mejores» que comparte el filtro de categoría. «Los mejores» lee la vista materializada `place_rankings` vía `ranked_places`, refrescada cada 15 minutos con `pg_cron`, y exige al menos 3 personas reales por lugar (`RANKING_MIN_RATERS = 3`) para que una sola nota de 10 no encabece el ranking.

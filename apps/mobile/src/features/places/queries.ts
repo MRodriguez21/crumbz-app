@@ -239,6 +239,8 @@ export type PlaceSummary = {
     visited_on: string;
     body: string | null;
     created_at: string;
+    likes_count?: number;
+    liked_by_me?: boolean;
     author: { username: string; display_name: string; avatar_path: string | null };
     cover: string | null;
   }[];

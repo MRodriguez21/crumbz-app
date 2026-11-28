@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pencil } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -31,11 +31,27 @@ export default function MyProfileScreen() {
 
   const city = cities?.find((x) => x.id === profile.home_city_id)?.name;
 
-  const stats = [
+  const stats: { label: string; value: number; onPress?: () => void }[] = [
     { label: 'visitas', value: profile.posts_count },
-    { label: 'listas', value: myLists?.length ?? 0 },
-    { label: 'seguidores', value: profile.followers_count },
-    { label: 'siguiendo', value: profile.following_count },
+    { label: 'listas', value: myLists?.length ?? 0, onPress: () => router.push('/lists') },
+    {
+      label: 'seguidores',
+      value: profile.followers_count,
+      onPress: () =>
+        router.push({
+          pathname: `/user/${profile.username}/follows`,
+          params: { tab: 'followers', userId: profile.id },
+        }),
+    },
+    {
+      label: 'siguiendo',
+      value: profile.following_count,
+      onPress: () =>
+        router.push({
+          pathname: `/user/${profile.username}/follows`,
+          params: { tab: 'following', userId: profile.id },
+        }),
+    },
   ];
 
   return (
@@ -66,11 +82,18 @@ export default function MyProfileScreen() {
 
         <View style={[styles.stats, { borderColor: c.line }]}>
           {stats.map((s, i) => (
-            <View
+            <Pressable
               key={s.label}
-              accessible
+              disabled={!s.onPress}
+              onPress={s.onPress}
+              accessibilityRole={s.onPress ? 'button' : undefined}
               accessibilityLabel={`${s.value} ${s.label}`}
-              style={[styles.stat, i > 0 && { borderLeftWidth: 1, borderLeftColor: c.line }]}
+              android_ripple={s.onPress ? { color: c.pressed } : undefined}
+              style={({ pressed }) => [
+                styles.stat,
+                i > 0 && { borderLeftWidth: 1, borderLeftColor: c.line },
+                pressed && s.onPress && { backgroundColor: c.pressed },
+              ]}
             >
               <Text variant="title" tabular>
                 {s.value}
@@ -78,7 +101,7 @@ export default function MyProfileScreen() {
               <Text variant="label" tone="textMuted">
                 {s.label}
               </Text>
-            </View>
+            </Pressable>
           ))}
         </View>
 

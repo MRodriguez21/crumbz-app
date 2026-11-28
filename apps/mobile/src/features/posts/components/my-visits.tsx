@@ -60,7 +60,7 @@ export function MyVisits() {
               meta={visitMeta(post.visited_on, post.mode, post.spend_per_person_usd)}
               rating={post.rating}
               thumbUri={cover ? photoUrl(thumbPath(cover.storage_path)) : null}
-              onPress={post.place ? () => router.push(`/place/${post.place!.slug}`) : undefined}
+              onPress={() => router.push(`/post/${post.id}`)}
             />
           );
         })}

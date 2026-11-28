@@ -53,6 +53,7 @@ export function usePublishQueueRunner() {
         queryKey: ['places', 'summary', visit.payload.post.placeId],
       });
       void queryClient.invalidateQueries({ queryKey: ['places', 'explore'] });
+      void queryClient.invalidateQueries({ queryKey: ['social', 'feed'] });
     });
 
     // A failed read is retried on the next resume; nothing is written meanwhile.

@@ -990,6 +990,34 @@ export type Database = {
           slug: string
         }[]
       }
+      feed_posts: {
+        Args: {
+          p_before_created_at?: string
+          p_before_id?: string
+          p_limit?: number
+        }
+        Returns: {
+          author_avatar_path: string
+          author_display_name: string
+          author_id: string
+          author_username: string
+          body: string
+          created_at: string
+          dishes: Json
+          id: string
+          liked_by_me: boolean
+          likes_count: number
+          mode: Database["public"]["Enums"]["service_mode"]
+          photos: Json
+          place_area_name: string
+          place_id: string
+          place_name: string
+          place_slug: string
+          rating: number
+          spend_per_person_usd: number
+          visited_on: string
+        }[]
+      }
       immutable_unaccent: { Args: { p: string }; Returns: string }
       import_google_place: {
         Args: {
@@ -1036,6 +1064,7 @@ export type Database = {
           slug: string
         }[]
       }
+      post_detail: { Args: { p_post_id: string }; Returns: Json }
       ranked_places: {
         Args: {
           p_city_id: number
@@ -1067,6 +1096,19 @@ export type Database = {
           name: string
           service_modes: Database["public"]["Enums"]["service_mode"][]
           slug: string
+        }[]
+      }
+      search_profiles: {
+        Args: { max_results?: number; q?: string }
+        Returns: {
+          avatar_path: string
+          bio: string
+          display_name: string
+          followers_count: number
+          id: string
+          is_following: boolean
+          posts_count: number
+          username: string
         }[]
       }
       top_places: {
