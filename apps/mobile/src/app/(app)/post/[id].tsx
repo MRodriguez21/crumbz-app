@@ -1,6 +1,7 @@
 import { PAYMENT_METHOD_LABELS, SERVICE_MODE_LABELS, formatUsd } from '@crumbz/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, ChevronLeft, ChevronRight, Heart } from 'lucide-react-native';
+import { ArrowLeft, Ban, ChevronLeft, ChevronRight, Flag, Heart } from 'lucide-react-native';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -12,13 +13,17 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { IconButton } from '@/components/icon-button';
 import { Text } from '@/components/text';
+import { useSession } from '@/features/auth/auth-provider';
 import { PhotoPlates } from '@/features/places/components/photo-plates';
 import { placeMeta } from '@/features/places/components/place-row';
 import { visitMeta } from '@/features/posts/components/visit-row';
 import { photoUrl, thumbPath } from '@/features/posts/photos';
 import { avatarUrl } from '@/features/profile/avatar';
+import { ReportSheet } from '@/features/safety/components/report-sheet';
+import { useToggleBlockUser } from '@/features/safety/queries';
 import { usePostDetail, useToggleLikePost } from '@/features/social/queries';
 import { radius, space, touchTarget, useColors } from '@/theme';
 
@@ -29,8 +34,12 @@ export default function PostDetailScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useSession();
   const { data: post, isPending, isError, refetch } = usePostDetail(id);
   const toggleLike = useToggleLikePost();
+  const toggleBlock = useToggleBlockUser();
+  const [reportSheetOpen, setReportSheetOpen] = useState(false);
+  const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (isPending) {
@@ -88,10 +97,26 @@ export default function PostDetailScreen() {
     });
   }
 
+  const isOwnPost = session?.user.id === post.author.id;
+
   return (
     <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top }]}>
       <View style={styles.appBar}>
         <IconButton icon={BackIcon} accessibilityLabel="Volver" onPress={back} />
+        {!isOwnPost ? (
+          <View style={styles.appBarEnd}>
+            <IconButton
+              icon={Flag}
+              accessibilityLabel="Reportar visita"
+              onPress={() => setReportSheetOpen(true)}
+            />
+            <IconButton
+              icon={Ban}
+              accessibilityLabel={`Bloquear a @${post.author.username}`}
+              onPress={() => setConfirmBlockOpen(true)}
+            />
+          </View>
+        ) : null}
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -248,6 +273,34 @@ export default function PostDetailScreen() {
           </Pressable>
         </View>
       </ScrollView>
+
+      <ReportSheet
+        visible={reportSheetOpen}
+        targetType="post"
+        targetId={post.id}
+        targetLabel={`Visita de @${post.author.username} en ${post.place.name}`}
+        onClose={() => setReportSheetOpen(false)}
+      />
+
+      <ConfirmDialog
+        visible={confirmBlockOpen}
+        title={`¿Bloquear a @${post.author.username}?`}
+        message="Dejarás de ver sus visitas, fotos y listas, y ambos dejarán de seguirse."
+        confirmLabel="Bloquear"
+        destructive
+        onCancel={() => setConfirmBlockOpen(false)}
+        onConfirm={() => {
+          setConfirmBlockOpen(false);
+          toggleBlock.mutate(
+            {
+              targetUserId: post.author.id,
+              targetProfile: post.author,
+              currentlyBlocked: false,
+            },
+            { onSuccess: () => back() },
+          );
+        }}
+      />
     </View>
   );
 }
@@ -259,6 +312,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: space.xs,
   },
+  appBarEnd: { flexDirection: 'row' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fallback: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.sm },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.lg },

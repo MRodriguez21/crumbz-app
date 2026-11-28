@@ -418,3 +418,6 @@ enabled = true
 # Authorizes users in code: the platform JWT check does not understand the new API keys.
 [functions.places]
 verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

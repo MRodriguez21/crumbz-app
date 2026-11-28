@@ -1,7 +1,8 @@
+import { SUPPORT_EMAIL } from '@crumbz/shared';
 import { router } from 'expo-router';
-import { Pencil } from 'lucide-react-native';
+import { ChevronRight, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -15,7 +16,8 @@ import { MyVisits } from '@/features/posts/components/my-visits';
 import { PendingVisits } from '@/features/posts/components/pending-visits';
 import { avatarUrl } from '@/features/profile/avatar';
 import { useCities, useMyProfile } from '@/features/profile/queries';
-import { space, useColors } from '@/theme';
+import { useBlockedUsers } from '@/features/safety/queries';
+import { space, touchTarget, useColors } from '@/theme';
 
 export default function MyProfileScreen() {
   const c = useColors();
@@ -23,6 +25,7 @@ export default function MyProfileScreen() {
   const { data: profile } = useMyProfile();
   const { data: cities } = useCities();
   const { data: myLists } = useMyLists();
+  const { data: blockedUsers } = useBlockedUsers();
   const signOut = useSignOut();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
 
@@ -108,7 +111,79 @@ export default function MyProfileScreen() {
         <PendingVisits showAll />
         <MyVisits />
 
-        <View style={[styles.signOut, { borderTopColor: c.line }]}>
+        <View style={styles.accountSection}>
+          <Text variant="title" accessibilityRole="header">
+            Cuenta y privacidad
+          </Text>
+          <View style={[styles.accountList, { borderBottomColor: c.line }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cuentas bloqueadas"
+              onPress={() => router.push('/profile/blocked')}
+              android_ripple={{ color: c.pressed }}
+              style={({ pressed }) => [
+                styles.accountRow,
+                { borderTopColor: c.line },
+                pressed && { backgroundColor: c.pressed },
+              ]}
+            >
+              <View style={styles.accountRowText}>
+                <Text variant="body">Cuentas bloqueadas</Text>
+              </View>
+              {blockedUsers && blockedUsers.length > 0 ? (
+                <Text variant="label" tone="textMuted" tabular>
+                  {blockedUsers.length}
+                </Text>
+              ) : null}
+              <ChevronRight size={18} color={c.textMuted} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`Soporte y moderación, ${SUPPORT_EMAIL}`}
+              onPress={() =>
+                Linking.openURL(
+                  `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Soporte crumbz')}`,
+                )
+              }
+              android_ripple={{ color: c.pressed }}
+              style={({ pressed }) => [
+                styles.accountRow,
+                { borderTopColor: c.line },
+                pressed && { backgroundColor: c.pressed },
+              ]}
+            >
+              <View style={styles.accountRowText}>
+                <Text variant="body">Soporte y moderación</Text>
+                <Text variant="label" tone="textMuted">
+                  {SUPPORT_EMAIL}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={c.textMuted} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Eliminar cuenta"
+              onPress={() => router.push('/profile/delete-account')}
+              android_ripple={{ color: c.pressed }}
+              style={({ pressed }) => [
+                styles.accountRow,
+                { borderTopColor: c.line },
+                pressed && { backgroundColor: c.pressed },
+              ]}
+            >
+              <View style={styles.accountRowText}>
+                <Text variant="body" tone="danger">
+                  Eliminar cuenta
+                </Text>
+              </View>
+              <ChevronRight size={18} color={c.textMuted} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.signOut}>
           <Button
             label="Cerrar sesión"
             variant="outline"
@@ -148,5 +223,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   stat: { flex: 1, paddingVertical: space.md, alignItems: 'center', gap: space.xxs },
-  signOut: { flexDirection: 'row', borderTopWidth: 1, paddingTop: space.xl },
+  accountSection: { gap: space.sm },
+  accountList: { borderBottomWidth: 1 },
+  accountRow: {
+    minHeight: touchTarget + space.xs,
+    borderTopWidth: 1,
+    paddingVertical: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  accountRowText: { flex: 1, gap: space.xxs },
+  signOut: { flexDirection: 'row' },
 });

@@ -59,6 +59,7 @@ Si `db:push` se queda colgado en "Initialising login role…", ver [Solución de
 | `20261118212519_explore_bayesian_order`   | `explore_places` ordena por promedio bayesiano (como `place_rankings`), no por el promedio simple                    |
 | `20261119000248_rankings_and_lists`       | Refresco de `place_rankings` cada 15 min (`pg_cron`), `ranked_places`, integridad/privilegios de listas y reordenar  |
 | `20261119013952_social_feed_and_profiles` | `feed_posts` (cursor + bloqueos), `post_detail`, `search_profiles`, likes en `place_summary`, `revoke update` social |
+| `20261128233247_safety_moderation_and_blocks` | `revoke update` en `blocks`, trigger `blocks_cleanup_follows`, anti-spam y límite diario en `reports` (`reports_check_write`) |
 
 ## Seguridad (RLS)
 

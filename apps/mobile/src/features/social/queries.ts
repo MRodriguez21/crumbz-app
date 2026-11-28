@@ -283,15 +283,26 @@ export function useFollowList(userId: string | undefined, kind: 'followers' | 'f
       }
 
       const ids = people.map((p) => p.id);
-      const { data: myFollows, error: myFollowsErr } = await supabase
-        .from('follows')
-        .select('following_id')
-        .eq('follower_id', myId)
-        .in('following_id', ids);
-      if (myFollowsErr) throw myFollowsErr;
+      const [myFollowsRes, myBlocksRes] = await Promise.all([
+        supabase
+          .from('follows')
+          .select('following_id')
+          .eq('follower_id', myId)
+          .in('following_id', ids),
+        supabase
+          .from('blocks')
+          .select('blocked_id')
+          .eq('blocker_id', myId)
+          .in('blocked_id', ids),
+      ]);
+      if (myFollowsRes.error) throw myFollowsRes.error;
+      if (myBlocksRes.error) throw myBlocksRes.error;
 
-      const followingSet = new Set((myFollows ?? []).map((f) => f.following_id));
-      return people.map((p) => ({ ...p, is_following: followingSet.has(p.id) }));
+      const followingSet = new Set((myFollowsRes.data ?? []).map((f) => f.following_id));
+      const blockedSet = new Set((myBlocksRes.data ?? []).map((b) => b.blocked_id));
+      return people
+        .filter((p) => !blockedSet.has(p.id))
+        .map((p) => ({ ...p, is_following: followingSet.has(p.id) }));
     },
   });
 }

@@ -2,7 +2,7 @@
 
 Lo que quedó por hacer y por qué. Se actualiza al cerrar cada fase: lo resuelto pasa a «Cerrados» con su fecha, lo nuevo entra en su grupo. Los `TODO(fase-N)` del código apuntan a estas mismas tareas.
 
-Última revisión: 2026-11-18 (Fase 6).
+Última revisión: 2026-11-28 (Fase 7).
 
 ## Bloqueados por algo externo
 
@@ -27,8 +27,8 @@ Pasos para activar: [Lugares → Activar Google Places](places.md#activar-google
 
 | Fase | Pendiente                                                                                                                                    |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7    | Elegir la ubicación en el mapa al crear un lugar (hoy solo con el GPS del teléfono, hay que estar ahí)                                       |
-| 7    | Analítica con PostHog: `search_performed`, `whatsapp_clicked`, `instagram_clicked`, `place_viewed` (falta la clave y el cliente)             |
+| 8    | Elegir la ubicación en el mapa al crear un lugar (hoy solo con el GPS del teléfono, hay que estar ahí)                                       |
+| 9    | Analítica con PostHog: `search_performed`, `whatsapp_clicked`, `instagram_clicked`, `place_viewed` (falta la clave y el cliente)             |
 | 8    | Enlaces a Términos y Privacidad en el inicio de sesión (el texto ya los menciona). **Obligatorio antes de la prueba cerrada de Google Play** |
 | 8    | Compartir la URL web del lugar, listas y perfiles en vez de solo el nombre                                                                   |
 | 9    | Revisar en un iPhone real que todos los textos de permisos salgan en español                                                                 |
@@ -65,6 +65,7 @@ Se hacen en la próxima sesión con el emulador.
 
 | Fecha      | Pendiente                                                                      | Cómo se cerró                                                                                         |
 | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| 2026-11-28 | Seguridad MVP: reportar, bloquear, eliminar cuenta (app + web) y soporte       | `safety_moderation_and_blocks`, Edge Function `delete-account`, `ReportSheet`, `/profile/blocked`, `/profile/delete-account` y `/eliminar-cuenta` |
 | 2026-11-18 | Social básico: feed, seguir, me gusta, perfiles públicos y detalle de visita   | `feed_posts`, `post_detail`, `search_profiles`, `/post/[id]`, `/user/[username]`, `/people` y Inicio  |
 | 2026-11-18 | Rankings por ciudad y categoría + refresco con `pg_cron`                       | Selector «Cerca / Los mejores» en Explorar (`ranked_places`, mínimo 3 personas, cron cada 15 min)     |
 | 2026-11-18 | «Quiero ir» y listas personales de lugares ordenables                          | Pestaña Listas, marcador en lugar, hoja «Guardar lugar» y reordenar arrastrando o con «Subir / Bajar» |

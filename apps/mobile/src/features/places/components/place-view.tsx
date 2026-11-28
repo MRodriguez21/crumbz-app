@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Bookmark,
   ChevronLeft,
+  Flag,
   ListPlus,
   Navigation,
   Share as ShareIos,
@@ -35,6 +36,7 @@ import { useIsPlaceSaved, useToggleSavePlace, type ListPlaceInfo } from '@/featu
 import { PendingVisits } from '@/features/posts/components/pending-visits';
 import { VisitRow, visitMeta } from '@/features/posts/components/visit-row';
 import { photoUrl, thumbPath } from '@/features/posts/photos';
+import { ReportSheet } from '@/features/safety/components/report-sheet';
 import { radius, space, touchTarget, useColors } from '@/theme';
 
 import { usePlaceSummary, type PlaceDetail, type PlaceSummary } from '../queries';
@@ -150,6 +152,7 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
   const saved = useIsPlaceSaved(place.id);
   const toggleSave = useToggleSavePlace();
   const [listSheetOpen, setListSheetOpen] = useState(false);
+  const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const placeInfo: ListPlaceInfo = {
@@ -193,6 +196,11 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
             accessibilityLabel="Compartir"
             // TODO(phase-8): share the public web URL once the place pages exist.
             onPress={() => Share.share({ message: `${place.name} en crumbz` })}
+          />
+          <IconButton
+            icon={Flag}
+            accessibilityLabel="Reportar lugar"
+            onPress={() => setReportSheetOpen(true)}
           />
         </View>
       </View>
@@ -371,6 +379,14 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
         visible={listSheetOpen}
         place={placeInfo}
         onClose={() => setListSheetOpen(false)}
+      />
+
+      <ReportSheet
+        visible={reportSheetOpen}
+        targetType="place"
+        targetId={place.id}
+        targetLabel={place.name}
+        onClose={() => setReportSheetOpen(false)}
       />
     </View>
   );

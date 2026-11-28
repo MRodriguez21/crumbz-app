@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/text';
 import { radius, space, touchTarget, useColors } from '@/theme';
 
-type Variant = 'proof' | 'outline' | 'inverse';
+type Variant = 'proof' | 'outline' | 'inverse' | 'danger';
 
 type ButtonProps = {
   label: string;
@@ -29,8 +29,18 @@ export function Button({
   loading,
 }: ButtonProps) {
   const c = useColors();
-  const fill = { proof: c.proof, inverse: c.inverse, outline: 'transparent' }[variant];
-  const ink = { proof: c.onProof, inverse: c.textOnInverse, outline: c.text }[variant];
+  const fill = {
+    proof: c.proof,
+    inverse: c.inverse,
+    outline: 'transparent',
+    danger: c.danger,
+  }[variant];
+  const ink = {
+    proof: c.onProof,
+    inverse: c.textOnInverse,
+    outline: c.text,
+    danger: c.textOnInverse,
+  }[variant];
   const inactive = disabled || loading;
 
   return (

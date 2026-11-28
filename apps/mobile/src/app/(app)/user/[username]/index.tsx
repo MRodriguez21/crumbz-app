@@ -1,5 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, ChevronLeft, ChevronRight, Share as ShareIos, Share2 } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  Share as ShareIos,
+  Share2,
+} from 'lucide-react-native';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -13,12 +22,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { IconButton } from '@/components/icon-button';
 import { Text } from '@/components/text';
 import { useSession } from '@/features/auth/auth-provider';
 import { VisitRow, visitMeta } from '@/features/posts/components/visit-row';
 import { photoUrl, thumbPath } from '@/features/posts/photos';
 import { avatarUrl } from '@/features/profile/avatar';
+import { ReportSheet } from '@/features/safety/components/report-sheet';
+import { useIsUserBlocked, useToggleBlockUser } from '@/features/safety/queries';
 import { usePublicProfile, useToggleFollow } from '@/features/social/queries';
 import { space, touchTarget, useColors } from '@/theme';
 
@@ -33,6 +45,10 @@ export default function PublicProfileScreen() {
   const { session } = useSession();
   const { data, isPending, isError, refetch } = usePublicProfile(username);
   const toggleFollow = useToggleFollow();
+  const toggleBlock = useToggleBlockUser();
+  const isBlocked = useIsUserBlocked(data?.profile.id);
+  const [reportSheetOpen, setReportSheetOpen] = useState(false);
+  const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (isPending) {
@@ -100,12 +116,31 @@ export default function PublicProfileScreen() {
     <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top }]}>
       <View style={styles.appBar}>
         <IconButton icon={BackIcon} accessibilityLabel="Volver" onPress={back} />
-        <IconButton
-          icon={ShareIcon}
-          accessibilityLabel="Compartir perfil"
-          // TODO(phase-8): share the public web URL /u/[username] once public pages exist.
-          onPress={() => Share.share({ message: `@${profile.username} en crumbz` })}
-        />
+        <View style={styles.appBarEnd}>
+          <IconButton
+            icon={ShareIcon}
+            accessibilityLabel="Compartir perfil"
+            // TODO(phase-8): share the public web URL /u/[username] once public pages exist.
+            onPress={() => Share.share({ message: `@${profile.username} en crumbz` })}
+          />
+          {!isMe ? (
+            <>
+              <IconButton
+                icon={Flag}
+                accessibilityLabel="Reportar perfil"
+                onPress={() => setReportSheetOpen(true)}
+              />
+              <IconButton
+                icon={Ban}
+                accessibilityLabel={
+                  isBlocked ? `Desbloquear a @${profile.username}` : `Bloquear a @${profile.username}`
+                }
+                active={isBlocked}
+                onPress={() => setConfirmBlockOpen(true)}
+              />
+            </>
+          ) : null}
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -119,8 +154,8 @@ export default function PublicProfileScreen() {
               {`@${profile.username}${profile.city?.name ? ` · ${profile.city.name}` : ''}`}
             </Text>
           </View>
-          {profile.bio ? <Text>{profile.bio}</Text> : null}
-          {!isMe ? (
+          {!isBlocked && profile.bio ? <Text>{profile.bio}</Text> : null}
+          {!isMe && !isBlocked ? (
             <View style={styles.followRow}>
               <Button
                 label={isFollowing ? 'Siguiendo' : 'Seguir'}
@@ -138,104 +173,164 @@ export default function PublicProfileScreen() {
           ) : null}
         </View>
 
-        <View style={[styles.stats, { borderColor: c.line }]}>
-          {stats.map((s, i) => (
-            <Pressable
-              key={s.label}
-              disabled={!s.onPress}
-              onPress={s.onPress}
-              accessibilityRole={s.onPress ? 'button' : undefined}
-              accessibilityLabel={`${s.value} ${s.label}`}
-              android_ripple={s.onPress ? { color: c.pressed } : undefined}
-              style={({ pressed }) => [
-                styles.stat,
-                i > 0 && { borderLeftWidth: 1, borderLeftColor: c.line },
-                pressed && s.onPress && { backgroundColor: c.pressed },
-              ]}
-            >
-              <Text variant="title" tabular>
-                {s.value}
-              </Text>
-              <Text variant="label" tone="textMuted">
-                {s.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {lists.length > 0 ? (
-          <View style={styles.section}>
+        {isBlocked ? (
+          <View style={[styles.blockedPanel, { borderTopColor: c.line }]}>
             <Text variant="title" accessibilityRole="header">
-              Listas públicas
+              {`Bloqueaste a @${profile.username}`}
             </Text>
-            <View>
-              {lists.map((list, i) => {
-                const count = list.items.length;
-                const meta = [
-                  list.is_ranked ? 'Ranking' : 'Lista',
-                  list.tag?.name,
-                  `${count} ${count === 1 ? 'lugar' : 'lugares'}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ');
-                return (
-                  <Pressable
-                    key={list.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${list.title}, ${meta}`}
-                    onPress={() => router.push(`/lists/${list.id}`)}
-                    android_ripple={{ color: c.pressed }}
-                    style={({ pressed }) => [
-                      styles.listRow,
-                      i > 0 && { borderTopWidth: 1, borderTopColor: c.line },
-                      pressed && { backgroundColor: c.pressed },
-                    ]}
-                  >
-                    <View style={styles.listRowText}>
-                      <Text variant="bodyStrong" numberOfLines={1}>
-                        {list.title}
-                      </Text>
-                      <Text variant="label" tone="textMuted" tabular numberOfLines={1}>
-                        {meta}
-                      </Text>
-                    </View>
-                    <ChevronRight size={18} color={c.textMuted} />
-                  </Pressable>
-                );
-              })}
+            <Text variant="body" tone="textMuted">
+              Ya no ves sus visitas, fotos ni listas. Si cambias de opinión, puedes desbloquear
+              esta cuenta cuando quieras.
+            </Text>
+            <View style={styles.followRow}>
+              <Button
+                label="Desbloquear"
+                variant="outline"
+                loading={toggleBlock.isPending}
+                onPress={() => setConfirmBlockOpen(true)}
+              />
             </View>
           </View>
-        ) : null}
-
-        <View style={styles.section}>
-          <Text variant="title" accessibilityRole="header">
-            Visitas
-          </Text>
-          {visits.length === 0 ? (
-            <Text variant="bodySmall" tone="textMuted">
-              Todavía no ha publicado visitas.
-            </Text>
-          ) : (
-            <View>
-              {visits.map((v, i) => {
-                const cover = [...v.photos].sort((a, b) => a.position - b.position)[0];
-                return (
-                  <VisitRow
-                    key={v.id}
-                    first={i === 0}
-                    title={v.place?.name ?? 'Lugar no disponible'}
-                    meta={visitMeta(v.visited_on, v.mode, v.spend_per_person_usd)}
-                    rating={v.rating}
-                    thumbUri={cover ? photoUrl(thumbPath(cover.storage_path)) : null}
-                    excerpt={v.body}
-                    onPress={() => router.push(`/post/${v.id}`)}
-                  />
-                );
-              })}
+        ) : (
+          <>
+            <View style={[styles.stats, { borderColor: c.line }]}>
+              {stats.map((s, i) => (
+                <Pressable
+                  key={s.label}
+                  disabled={!s.onPress}
+                  onPress={s.onPress}
+                  accessibilityRole={s.onPress ? 'button' : undefined}
+                  accessibilityLabel={`${s.value} ${s.label}`}
+                  android_ripple={s.onPress ? { color: c.pressed } : undefined}
+                  style={({ pressed }) => [
+                    styles.stat,
+                    i > 0 && { borderLeftWidth: 1, borderLeftColor: c.line },
+                    pressed && s.onPress && { backgroundColor: c.pressed },
+                  ]}
+                >
+                  <Text variant="title" tabular>
+                    {s.value}
+                  </Text>
+                  <Text variant="label" tone="textMuted">
+                    {s.label}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
-          )}
-        </View>
+
+            {lists.length > 0 ? (
+              <View style={styles.section}>
+                <Text variant="title" accessibilityRole="header">
+                  Listas públicas
+                </Text>
+                <View>
+                  {lists.map((list, i) => {
+                    const count = list.items.length;
+                    const meta = [
+                      list.is_ranked ? 'Ranking' : 'Lista',
+                      list.tag?.name,
+                      `${count} ${count === 1 ? 'lugar' : 'lugares'}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ');
+                    return (
+                      <Pressable
+                        key={list.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${list.title}, ${meta}`}
+                        onPress={() => router.push(`/lists/${list.id}`)}
+                        android_ripple={{ color: c.pressed }}
+                        style={({ pressed }) => [
+                          styles.listRow,
+                          i > 0 && { borderTopWidth: 1, borderTopColor: c.line },
+                          pressed && { backgroundColor: c.pressed },
+                        ]}
+                      >
+                        <View style={styles.listRowText}>
+                          <Text variant="bodyStrong" numberOfLines={1}>
+                            {list.title}
+                          </Text>
+                          <Text variant="label" tone="textMuted" tabular numberOfLines={1}>
+                            {meta}
+                          </Text>
+                        </View>
+                        <ChevronRight size={18} color={c.textMuted} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+
+            <View style={styles.section}>
+              <Text variant="title" accessibilityRole="header">
+                Visitas
+              </Text>
+              {visits.length === 0 ? (
+                <Text variant="bodySmall" tone="textMuted">
+                  Todavía no ha publicado visitas.
+                </Text>
+              ) : (
+                <View>
+                  {visits.map((v, i) => {
+                    const cover = [...v.photos].sort((a, b) => a.position - b.position)[0];
+                    return (
+                      <VisitRow
+                        key={v.id}
+                        first={i === 0}
+                        title={v.place?.name ?? 'Lugar no disponible'}
+                        meta={visitMeta(v.visited_on, v.mode, v.spend_per_person_usd)}
+                        rating={v.rating}
+                        thumbUri={cover ? photoUrl(thumbPath(cover.storage_path)) : null}
+                        excerpt={v.body}
+                        onPress={() => router.push(`/post/${v.id}`)}
+                      />
+                    );
+                  })}
+                </View>
+              )}
+            </View>
+          </>
+        )}
       </ScrollView>
+
+      <ReportSheet
+        visible={reportSheetOpen}
+        targetType="profile"
+        targetId={profile.id}
+        targetLabel={`@${profile.username}`}
+        onClose={() => setReportSheetOpen(false)}
+      />
+
+      <ConfirmDialog
+        visible={confirmBlockOpen}
+        title={
+          isBlocked
+            ? `¿Desbloquear a @${profile.username}?`
+            : `¿Bloquear a @${profile.username}?`
+        }
+        message={
+          isBlocked
+            ? 'Volverás a ver sus visitas, fotos y listas públicas.'
+            : 'Dejarás de ver sus visitas, fotos y listas, y ambos dejarán de seguirse.'
+        }
+        confirmLabel={isBlocked ? 'Desbloquear' : 'Bloquear'}
+        destructive={!isBlocked}
+        onCancel={() => setConfirmBlockOpen(false)}
+        onConfirm={() => {
+          setConfirmBlockOpen(false);
+          toggleBlock.mutate({
+            targetUserId: profile.id,
+            targetProfile: {
+              id: profile.id,
+              username: profile.username,
+              display_name: profile.display_name,
+              avatar_path: profile.avatar_path,
+            },
+            currentlyBlocked: isBlocked,
+          });
+        }}
+      />
     </View>
   );
 }
@@ -247,6 +342,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: space.xs,
   },
+  appBarEnd: { flexDirection: 'row' },
+  blockedPanel: { borderTopWidth: 1, paddingTop: space.xl, gap: space.md },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fallback: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.sm },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.xl },

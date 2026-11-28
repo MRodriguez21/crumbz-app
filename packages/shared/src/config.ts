@@ -14,6 +14,7 @@ export const APP_SCHEME = identity.scheme;
 
 export const APP_DOMAIN = identity.domain;
 export const APP_URL = `https://${APP_DOMAIN}`;
+export const SUPPORT_EMAIL = `soporte@${APP_DOMAIN}`;
 
 export const TIMEZONE = 'America/Caracas';
 export const LOCALE = 'es-VE';

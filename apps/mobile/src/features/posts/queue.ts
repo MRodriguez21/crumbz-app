@@ -140,6 +140,18 @@ export async function discardVisit(id: string) {
   }
 }
 
+/** Drops every queued local draft and cached photo belonging to a deleted account. */
+export async function clearQueueForUser(userId: string) {
+  stopQueue();
+  await loadQueue();
+  const owned = items.filter((i) => i.userId === userId);
+  for (const item of owned) {
+    deleteQueuedPhotos(item.id);
+  }
+  published = published.filter((p) => p.userId !== userId);
+  await persist(items.filter((i) => i.userId !== userId));
+}
+
 const errorCode = (e: unknown): string | undefined =>
   typeof e === 'object' && e !== null && 'code' in e && typeof e.code === 'string'
     ? e.code

@@ -4,6 +4,14 @@ Registro breve de decisiones que no son obvias leyendo el código. Agrega una en
 
 ---
 
+### 2026-11-28 — Fase 7 (seguridad: reportar, bloquear, eliminar cuenta y soporte)
+
+- **Eliminación de cuenta real en servidor (`delete-account`):** Edge Function con `verify_jwt = false` que valida el JWT del usuario en código (`getUser`), exige `{ confirm: true }`, borra sus archivos en Storage (`avatars/{uid}` y `posts/{uid}`), cierra sesiones (`signOut(..., 'global')`) y elimina la cuenta de `auth.users`. Todas las tablas propias tienen `ON DELETE CASCADE`; lugares y platos del catálogo conservan los datos públicos con `ON DELETE SET NULL`. En el teléfono se limpia además la cola sin conexión de ese usuario (`clearQueueForUser`).
+- **Página web `/eliminar-cuenta` (requisito de Google Play):** explica el borrado inmediato dentro de la app, qué datos se eliminan, qué permanece anonimizado en el catálogo y ofrece respaldo por correo (`soporte@getcrumbz.com`) para quien ya desinstaló la app.
+- **Bloqueos con limpieza automática de seguimientos:** un trigger `blocks_cleanup_follows` (`security definer`) elimina la relación en `follows` en ambas direcciones apenas se inserta un bloqueo; el feed, los perfiles públicos, el detalle de visita, las listas de seguidores/siguiendo y `place_summary` ocultan de inmediato al usuario bloqueado.
+- **Reportes con protección anti-spam en Postgres:** trigger `reports_check_write` valida longitud del motivo (1–500 caracteres), impide duplicar un reporte abierto del mismo usuario sobre el mismo objetivo (`23505`/`report_already_open`) y limita a 20 reportes cada 24 horas (`report_rate_limit`).
+- **Contacto visible de soporte:** `SUPPORT_EMAIL = soporte@getcrumbz.com` centralizado en `@crumbz/shared` y visible en Perfil → Cuenta y privacidad, en el cierre de reportes, en la pantalla de eliminación y en `/eliminar-cuenta`.
+
 ### 2026-11-18 — Fase 6 (social: feed, seguir, me gusta y perfiles públicos)
 
 - **Feed de Inicio = personas que sigues + tus propias visitas:** así la pantalla de Inicio se siente viva apenas publicas una visita; si aún no sigues a nadie (`following_count = 0`), muestra un aviso sutil arriba para descubrir personas (`/people`). Paginación por cursor `(created_at, id)` vía `feed_posts` en una sola consulta sin N+1.

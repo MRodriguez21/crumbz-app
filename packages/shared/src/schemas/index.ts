@@ -3,3 +3,4 @@ export * from './list';
 export * from './place';
 export * from './post';
 export * from './profile';
+export * from './safety';
