@@ -1,6 +1,7 @@
 import { APP_NAME, SUPPORT_EMAIL } from '@crumbz/shared';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+
+import { PublicShell } from '@/src/components/public-shell';
 
 export const metadata: Metadata = {
   title: 'Eliminar cuenta',
@@ -29,24 +30,18 @@ export default function DeleteAccountPage() {
   )}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-10 sm:py-16">
-      <header className="border-b border-line pb-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-12 items-center text-sm font-extrabold tracking-[-0.02em] text-text hover:underline"
-        >
-          {APP_NAME}
-        </Link>
-        <h1 className="mt-2 text-[32px] leading-9 font-extrabold tracking-[-0.03em] text-text">
-          Eliminar tu cuenta
-        </h1>
-        <p className="mt-2 text-base leading-6 text-text-muted">
-          Puedes borrar tu cuenta de {APP_NAME} de forma permanente e inmediata desde la app, o
-          pedirnos ayuda por correo si ya la desinstalaste.
-        </p>
-      </header>
+    <PublicShell>
+      <article className="flex flex-col gap-10">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-[32px] leading-9 font-extrabold tracking-[-0.03em] text-text">
+            Eliminar tu cuenta
+          </h1>
+          <p className="text-base leading-6 text-text-muted">
+            Puedes borrar tu cuenta de {APP_NAME} de forma permanente e inmediata desde la app, o
+            pedirnos ayuda por correo si ya la desinstalaste.
+          </p>
+        </header>
 
-      <main className="flex flex-col gap-10 py-8">
         <section aria-labelledby="in-app-heading" className="flex flex-col gap-3">
           <h2 id="in-app-heading" className="text-xl leading-7 font-extrabold tracking-[-0.015em]">
             Desde la app (inmediato)
@@ -116,11 +111,7 @@ export default function DeleteAccountPage() {
             </a>
           </p>
         </section>
-      </main>
-
-      <footer className="mt-auto border-t border-line pt-6 text-sm text-text-muted">
-        {APP_NAME} · Venezuela
-      </footer>
-    </div>
+      </article>
+    </PublicShell>
   );
 }

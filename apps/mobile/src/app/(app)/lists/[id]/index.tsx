@@ -1,4 +1,4 @@
-import { moveItemInOrder } from '@crumbz/shared';
+import { APP_NAME, listWebUrl, moveItemInOrder } from '@crumbz/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   ArrowLeft,
@@ -136,12 +136,16 @@ export default function ListDetailScreen() {
               />
             </>
           ) : null}
-          <IconButton
-            icon={ShareIcon}
-            accessibilityLabel="Compartir lista"
-            // TODO(phase-8): share the public web URL /l/[listId] once public pages exist.
-            onPress={() => Share.share({ message: `${list.title} en crumbz` })}
-          />
+          {list.is_public ? (
+            <IconButton
+              icon={ShareIcon}
+              accessibilityLabel="Compartir lista"
+              onPress={() => {
+                const url = listWebUrl(list.id);
+                void Share.share({ message: `${list.title} en ${APP_NAME}\n${url}`, url });
+              }}
+            />
+          ) : null}
           {isOwner ? (
             <IconButton
               icon={Trash2}

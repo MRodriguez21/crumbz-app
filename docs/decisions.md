@@ -4,6 +4,14 @@ Registro breve de decisiones que no son obvias leyendo el código. Agrega una en
 
 ---
 
+### 2026-11-28 — Fase 8 (web pública, Open Graph y páginas legales)
+
+- **Rutas canónicas y helpers compartidos:** `placeWebUrl` (`/{city}/{placeSlug}`), `profileWebUrl` (`/u/{username}`), `listWebUrl` (`/l/{listId}`), `PRIVACY_URL`, `TERMS_URL` y `DELETE_ACCOUNT_URL` viven en `@crumbz/shared/src/utils/urls.ts` para que la app móvil y la web compartan exactamente los mismos enlaces.
+- **Lecturas públicas con Cache Components (`'use cache'`):** todas las páginas públicas leen vía `supabasePublic` (sin cookies, bajo RLS como `anon`) con `cacheLife('minutes')`, envolviendo los parámetros dinámicos en `<Suspense>` según el modelo de Next.js 16 (`cacheComponents: true`, `partialPrefetching: true`). Si una URL de lugar usa un slug de ciudad antiguo o distinto, redirige al canónico.
+- **Vistas previas para WhatsApp (Open Graph):** cada ruta pública (`/[city]/[placeSlug]`, `/u/[username]`, `/l/[listId]`) genera su propia tarjeta `opengraph-image.tsx` (1200×630 PNG) con `next/og`, respetando «Dicho y probado» (verde solo en conteos de prueba de lugares). Las páginas de lugar incluyen además JSON-LD `FoodEstablishment` para buscadores.
+- **Fotos directas desde Supabase Storage:** las páginas web renderizan las fotos de visitas y avatares con `<img>` y miniaturas `_thumb` directo desde Storage (`loading="lazy"`), evitando el costo de optimización de imágenes de Vercel (`CLAUDE.md` §6).
+- **Legales y compartir desde móvil:** se publicaron `/privacidad` y `/terminos` alineados con Apple App Store y Google Play, se enlazaron en la pantalla de inicio de sesión (`sign-in.tsx`) y en Perfil, y los botones de compartir lugar, perfil y lista pública envían ahora la URL web real (las listas privadas ocultan el botón de compartir).
+
 ### 2026-11-28 — Fase 7 (seguridad: reportar, bloquear, eliminar cuenta y soporte)
 
 - **Eliminación de cuenta real en servidor (`delete-account`):** Edge Function con `verify_jwt = false` que valida el JWT del usuario en código (`getUser`), exige `{ confirm: true }`, borra sus archivos en Storage (`avatars/{uid}` y `posts/{uid}`), cierra sesiones (`signOut(..., 'global')`) y elimina la cuenta de `auth.users`. Todas las tablas propias tienen `ON DELETE CASCADE`; lugares y platos del catálogo conservan los datos públicos con `ON DELETE SET NULL`. En el teléfono se limpia además la cola sin conexión de ese usuario (`clearQueueForUser`).

@@ -1,4 +1,4 @@
-import { SUPPORT_EMAIL } from '@crumbz/shared';
+import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from '@crumbz/shared';
 import { router } from 'expo-router';
 import { ChevronRight, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
@@ -158,6 +158,40 @@ export default function MyProfileScreen() {
                 <Text variant="label" tone="textMuted">
                   {SUPPORT_EMAIL}
                 </Text>
+              </View>
+              <ChevronRight size={18} color={c.textMuted} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Política de privacidad"
+              onPress={() => void Linking.openURL(PRIVACY_URL)}
+              android_ripple={{ color: c.pressed }}
+              style={({ pressed }) => [
+                styles.accountRow,
+                { borderTopColor: c.line },
+                pressed && { backgroundColor: c.pressed },
+              ]}
+            >
+              <View style={styles.accountRowText}>
+                <Text variant="body">Política de privacidad</Text>
+              </View>
+              <ChevronRight size={18} color={c.textMuted} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Términos de uso"
+              onPress={() => void Linking.openURL(TERMS_URL)}
+              android_ripple={{ color: c.pressed }}
+              style={({ pressed }) => [
+                styles.accountRow,
+                { borderTopColor: c.line },
+                pressed && { backgroundColor: c.pressed },
+              ]}
+            >
+              <View style={styles.accountRowText}>
+                <Text variant="body">Términos de uso</Text>
               </View>
               <ChevronRight size={18} color={c.textMuted} />
             </Pressable>

@@ -1,3 +1,4 @@
+import { APP_NAME, profileWebUrl } from '@crumbz/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   ArrowLeft,
@@ -120,8 +121,10 @@ export default function PublicProfileScreen() {
           <IconButton
             icon={ShareIcon}
             accessibilityLabel="Compartir perfil"
-            // TODO(phase-8): share the public web URL /u/[username] once public pages exist.
-            onPress={() => Share.share({ message: `@${profile.username} en crumbz` })}
+            onPress={() => {
+              const url = profileWebUrl(profile.username);
+              void Share.share({ message: `@${profile.username} en ${APP_NAME}\n${url}`, url });
+            }}
           />
           {!isMe ? (
             <>

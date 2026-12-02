@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   },
   description:
     'Reseñas, rankings y datos prácticos de restaurantes y emprendimientos de comida en Venezuela.',
+  openGraph: {
+    siteName: APP_NAME,
+    locale: 'es_VE',
+    type: 'website',
+  },
 };
 
 // Design tokens shared with the app (packages/ui), emitted as CSS custom properties.

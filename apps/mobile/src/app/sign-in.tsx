@@ -1,7 +1,7 @@
-import { APP_NAME } from '@crumbz/shared';
+import { APP_NAME, PRIVACY_URL, TERMS_URL } from '@crumbz/shared';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import { Linking, StyleSheet, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -115,9 +115,28 @@ export default function SignInScreen() {
           </Text>
         ) : null}
 
-        {/* TODO(phase-8): link to the published Terms and Privacy pages. */}
         <Text variant="label" tone="textMuted" style={styles.legal}>
-          Al continuar aceptas los Términos y la Política de privacidad de {APP_NAME}.
+          Al continuar aceptas los{' '}
+          <Text
+            variant="label"
+            tone="text"
+            accessibilityRole="link"
+            style={styles.legalLink}
+            onPress={() => void Linking.openURL(TERMS_URL)}
+          >
+            Términos
+          </Text>{' '}
+          y la{' '}
+          <Text
+            variant="label"
+            tone="text"
+            accessibilityRole="link"
+            style={styles.legalLink}
+            onPress={() => void Linking.openURL(PRIVACY_URL)}
+          >
+            Política de privacidad
+          </Text>{' '}
+          de {APP_NAME}.
         </Text>
       </View>
     </View>
@@ -140,4 +159,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   apple: { height: touchTarget, width: '100%' },
   legal: { textAlign: 'center' },
+  legalLink: { textDecorationLine: 'underline' },
 });

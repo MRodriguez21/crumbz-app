@@ -1,8 +1,10 @@
 import {
+  APP_NAME,
   PAYMENT_METHOD_LABELS,
   SERVICE_MODE_LABELS,
   SERVICE_MODES,
   formatUsdRange,
+  placeWebUrl,
 } from '@crumbz/shared';
 import { router } from 'expo-router';
 import {
@@ -194,8 +196,10 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
           <IconButton
             icon={ShareIcon}
             accessibilityLabel="Compartir"
-            // TODO(phase-8): share the public web URL once the place pages exist.
-            onPress={() => Share.share({ message: `${place.name} en crumbz` })}
+            onPress={() => {
+              const url = placeWebUrl(place.city?.slug ?? 'caracas', place.slug);
+              void Share.share({ message: `${place.name} en ${APP_NAME}\n${url}`, url });
+            }}
           />
           <IconButton
             icon={Flag}
