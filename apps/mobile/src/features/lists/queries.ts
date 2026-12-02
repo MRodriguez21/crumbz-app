@@ -7,6 +7,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/auth-provider';
+import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 
 export const listKeys = {
@@ -255,6 +256,12 @@ export function useCreateList() {
           p_place_id: input.initialPlaceId,
         });
       }
+      track('list_created', {
+        list_id: data.id,
+        is_ranked: input.isRanked,
+        is_public: input.isPublic,
+        place_id: input.initialPlaceId,
+      });
       return data;
     },
     onSuccess: () => {

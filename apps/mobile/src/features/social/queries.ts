@@ -11,6 +11,7 @@ import {
 import { useSession } from '@/features/auth/auth-provider';
 import { profileKeys } from '@/features/profile/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 
 const FEED_PAGE_SIZE = 20;
@@ -417,6 +418,7 @@ export function useToggleFollow() {
         if (error && error.code !== '23505') {
           throw new Error('No pudimos seguir a esta persona.');
         }
+        track('user_followed', { target_user_id: targetUserId });
         return { following: true };
       }
     },

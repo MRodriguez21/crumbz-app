@@ -17,7 +17,7 @@ import {
   Share as ShareIos,
   Share2,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -39,6 +39,7 @@ import { PendingVisits } from '@/features/posts/components/pending-visits';
 import { VisitRow, visitMeta } from '@/features/posts/components/visit-row';
 import { photoUrl, thumbPath } from '@/features/posts/photos';
 import { ReportSheet } from '@/features/safety/components/report-sheet';
+import { track } from '@/lib/analytics';
 import { radius, space, touchTarget, useColors } from '@/theme';
 
 import { usePlaceSummary, type PlaceDetail, type PlaceSummary } from '../queries';
@@ -131,12 +132,17 @@ function factsFor(place: PlaceDetail, summary: PlaceSummary | undefined): ProofF
 }
 
 /** Opens directions in the phone's maps app (Google Maps or Apple Maps). */
-function openDirections(lat: number, lng: number, name: string) {
+function openDirections(
+  lat: number,
+  lng: number,
+  name: string,
+  ctx: { place_id: string; city_id: number; area_id: number | null },
+) {
   const url =
     Platform.OS === 'ios'
       ? `https://maps.apple.com/?daddr=${lat},${lng}&q=${encodeURIComponent(name)}`
       : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-  // TODO(analytics): track directions_clicked with place_id.
+  track('directions_clicked', ctx);
   void Linking.openURL(url);
 }
 
@@ -156,6 +162,19 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
   const [listSheetOpen, setListSheetOpen] = useState(false);
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const analyticsCtx = {
+    place_id: place.id,
+    city_id: place.city_id,
+    area_id: place.area_id,
+  };
+
+  useEffect(() => {
+    track('place_viewed', {
+      place_id: place.id,
+      city_id: place.city_id,
+      area_id: place.area_id,
+    });
+  }, [place.id, place.city_id, place.area_id]);
 
   const placeInfo: ListPlaceInfo = {
     id: place.id,
@@ -186,7 +205,10 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
             icon={Bookmark}
             accessibilityLabel={saved ? 'Quitar de quiero ir' : 'Agregar a quiero ir'}
             active={saved}
-            onPress={() => toggleSave.mutate({ id: place.id, currentlySaved: saved, placeInfo })}
+            onPress={() => {
+              if (!saved) track('place_saved', analyticsCtx);
+              toggleSave.mutate({ id: place.id, currentlySaved: saved, placeInfo });
+            }}
           />
           <IconButton
             icon={ListPlus}
@@ -229,7 +251,7 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel={`Cómo llegar a ${place.name}`}
-                onPress={() => openDirections(location.lat, location.lng, place.name)}
+                onPress={() => openDirections(location.lat, location.lng, place.name, analyticsCtx)}
                 style={({ pressed }) => [styles.link, pressed && { backgroundColor: c.pressed }]}
               >
                 <Navigation size={16} color={c.text} strokeWidth={2} />
@@ -243,8 +265,10 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel={`Instagram de ${place.name}: @${place.instagram}`}
-                // TODO(analytics): track instagram_clicked.
-                onPress={() => Linking.openURL(`https://instagram.com/${place.instagram}`)}
+                onPress={() => {
+                  track('instagram_clicked', analyticsCtx);
+                  void Linking.openURL(`https://instagram.com/${place.instagram}`);
+                }}
                 style={({ pressed }) => [styles.link, pressed && { backgroundColor: c.pressed }]}
               >
                 <Text variant="bodySmall" style={styles.underline}>
@@ -376,6 +400,7 @@ export function PlaceView({ place }: { place: PlaceDetail }) {
       <PlaceActionBar
         whatsapp={place.whatsapp}
         instagram={place.instagram}
+        analytics={{ placeId: place.id, cityId: place.city_id, areaId: place.area_id }}
         onPublish={() => router.push(`/visit/${place.slug}`)}
       />
 

@@ -20,7 +20,8 @@ const config: ExpoConfig = {
   extra: {
     eas: { projectId: '602313ff-4694-48a3-91fe-c2827e06c1e8' },
   },
-  version: '0.1.0',
+  version: '1.0.0',
+  runtimeVersion: { policy: 'appVersion' },
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: identity.scheme,
@@ -30,11 +31,15 @@ const config: ExpoConfig = {
     supportsTablet: false,
     // TODO(apple): requires the Apple Developer account (capability on the App ID).
     usesAppleSignIn: true,
+    infoPlist: {
+      // Standard HTTPS/TLS only: avoids manual export compliance prompts on TestFlight uploads.
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     package: APP_ID,
     adaptiveIcon: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: '#1C1917',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -48,9 +53,13 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#FAFAF9',
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        imageWidth: 96,
+        dark: {
+          backgroundColor: '#141210',
+          image: './assets/images/splash-icon-dark.png',
+        },
       },
     ],
     'expo-apple-authentication',

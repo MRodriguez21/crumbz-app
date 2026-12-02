@@ -35,6 +35,7 @@ import {
   useRemoveListItem,
 } from '@/features/lists/queries';
 import { placeMeta } from '@/features/places/components/place-row';
+import { track } from '@/lib/analytics';
 import { space, touchTarget, useColors } from '@/theme';
 
 const BackIcon = Platform.OS === 'ios' ? ChevronLeft : ArrowLeft;
@@ -141,6 +142,7 @@ export default function ListDetailScreen() {
               icon={ShareIcon}
               accessibilityLabel="Compartir lista"
               onPress={() => {
+                track('list_shared', { list_id: list.id, is_ranked: list.is_ranked });
                 const url = listWebUrl(list.id);
                 void Share.share({ message: `${list.title} en ${APP_NAME}\n${url}`, url });
               }}

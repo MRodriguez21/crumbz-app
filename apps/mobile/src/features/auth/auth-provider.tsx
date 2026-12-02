@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { setAnalyticsUser } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 
 type AuthState = { session: Session | null; isLoading: boolean };
@@ -14,10 +15,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth
       .getSession()
-      .then(({ data }) => setState({ session: data.session, isLoading: false }))
+      .then(({ data }) => {
+        setAnalyticsUser(data.session?.user.id ?? null);
+        setState({ session: data.session, isLoading: false });
+      })
       .catch(() => setState({ session: null, isLoading: false }));
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAnalyticsUser(session?.user.id ?? null);
       setState({ session, isLoading: false });
     });
     return () => data.subscription.unsubscribe();

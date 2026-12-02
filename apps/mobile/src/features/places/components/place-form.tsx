@@ -11,7 +11,7 @@ import {
 } from '@crumbz/shared';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
-import { Check, LocateFixed } from 'lucide-react-native';
+import { Check, LocateFixed, MapPin } from 'lucide-react-native';
 import { useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Linking, Pressable, StyleSheet, View } from 'react-native';
 
@@ -23,6 +23,7 @@ import { radius, space, touchTarget, useColors } from '@/theme';
 
 import { getCurrentLocation, type Coords } from '../location';
 import { useAreas, useCreatePlace, useSearchPlaces, useTags } from '../queries';
+import { MapLocationPicker } from './map-location-picker';
 import { PlaceRow } from './place-row';
 
 type Props = {
@@ -80,6 +81,7 @@ export function PlaceForm({ initialName, cityId, onScrollTo, onCreated }: Props)
   const [serviceModes, setServiceModes] = useState<ServiceMode[]>([]);
   const [location, setLocation] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
+  const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [locationIssue, setLocationIssue] = useState<{ message: string; settings?: boolean }>();
   const [areaId, setAreaId] = useState<number | null>(null);
   const [serviceAreaIds, setServiceAreaIds] = useState<number[]>([]);
@@ -275,32 +277,45 @@ export function PlaceForm({ initialName, cityId, onScrollTo, onCreated }: Props)
                 <Check size={20} color={c.proof} strokeWidth={2} />
                 <View style={styles.locatedText}>
                   <Text variant="body">Ubicación guardada</Text>
-                  {location.accuracy != null ? (
-                    <Text variant="label" tone="textMuted" tabular>
-                      {`Precisión de ${Math.round(location.accuracy)} m`}
-                    </Text>
-                  ) : null}
+                  <Text variant="label" tone="textMuted" tabular>
+                    {location.accuracy != null
+                      ? `Precisión de ${Math.round(location.accuracy)} m`
+                      : 'Elegida en el mapa'}
+                  </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={locate}
+                  onPress={() => setMapPickerOpen(true)}
                   style={({ pressed }) => [
                     styles.textButton,
                     pressed && { backgroundColor: c.pressed },
                   ]}
                 >
-                  <Text variant="body">Actualizar ubicación</Text>
+                  <Text variant="body">Cambiar</Text>
                 </Pressable>
               </View>
             ) : (
-              <View style={styles.row}>
-                <Button
-                  label="Usar mi ubicación actual"
-                  icon={LocateFixed}
-                  variant="outline"
-                  loading={locating}
-                  onPress={locate}
-                />
+              <View style={styles.locationButtons}>
+                <View style={styles.row}>
+                  <Button
+                    label="Elegir en el mapa"
+                    icon={MapPin}
+                    variant="outline"
+                    onPress={() => {
+                      setLocationIssue(undefined);
+                      setMapPickerOpen(true);
+                    }}
+                  />
+                </View>
+                <View style={styles.row}>
+                  <Button
+                    label="Usar mi ubicación actual"
+                    icon={LocateFixed}
+                    variant="outline"
+                    loading={locating}
+                    onPress={locate}
+                  />
+                </View>
               </View>
             )}
             {locationIssue ? (
@@ -326,7 +341,7 @@ export function PlaceForm({ initialName, cityId, onScrollTo, onCreated }: Props)
               </Text>
             ) : location ? null : (
               <Text variant="label" tone="textMuted">
-                Hazlo cuando estés en el lugar.
+                Elige el punto en el mapa o usa tu ubicación si estás en el lugar.
               </Text>
             )}
           </View>
@@ -403,6 +418,18 @@ export function PlaceForm({ initialName, cityId, onScrollTo, onCreated }: Props)
       <View style={styles.row}>
         <Button label="Crear lugar" variant="inverse" onPress={submit} loading={create.isPending} />
       </View>
+
+      <MapLocationPicker
+        visible={mapPickerOpen}
+        initial={location}
+        onCancel={() => setMapPickerOpen(false)}
+        onConfirm={(coords) => {
+          setLocation(coords);
+          setLocationIssue(undefined);
+          touch('location');
+          setMapPickerOpen(false);
+        }}
+      />
     </View>
   );
 }
@@ -438,6 +465,7 @@ const styles = StyleSheet.create({
   section: { gap: space.lg },
   ruled: { borderTopWidth: 1, paddingTop: space.xl },
   field: { gap: space.xs },
+  locationButtons: { gap: space.sm },
   row: { flexDirection: 'row' },
   duplicates: { gap: space.xs, paddingTop: space.xs },
   located: {

@@ -1,7 +1,7 @@
 import { PAYMENT_METHOD_LABELS, SERVICE_MODE_LABELS, formatUsd } from '@crumbz/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Ban, ChevronLeft, ChevronRight, Flag, Heart } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -25,6 +25,7 @@ import { avatarUrl } from '@/features/profile/avatar';
 import { ReportSheet } from '@/features/safety/components/report-sheet';
 import { useToggleBlockUser } from '@/features/safety/queries';
 import { usePostDetail, useToggleLikePost } from '@/features/social/queries';
+import { track } from '@/lib/analytics';
 import { radius, space, touchTarget, useColors } from '@/theme';
 
 const BackIcon = Platform.OS === 'ios' ? ChevronLeft : ArrowLeft;
@@ -41,6 +42,11 @@ export default function PostDetailScreen() {
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  useEffect(() => {
+    if (!post) return;
+    track('post_viewed', { post_id: post.id, place_id: post.place.id });
+  }, [post]);
 
   if (isPending) {
     return (

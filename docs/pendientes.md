@@ -2,7 +2,7 @@
 
 Lo que quedó por hacer y por qué. Se actualiza al cerrar cada fase: lo resuelto pasa a «Cerrados» con su fecha, lo nuevo entra en su grupo. Los `TODO(fase-N)` del código apuntan a estas mismas tareas.
 
-Última revisión: 2026-11-28 (Fase 8).
+Última revisión: 2026-12-02 (Fase 9).
 
 ## Bloqueados por algo externo
 
@@ -27,10 +27,9 @@ Pasos para activar: [Lugares → Activar Google Places](places.md#activar-google
 
 | Fase | Pendiente                                                                                                                                    |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 9    | Elegir la ubicación en el mapa al crear un lugar (hoy solo con el GPS del teléfono, hay que estar ahí)                                       |
-| 9    | Analítica con PostHog: `search_performed`, `whatsapp_clicked`, `instagram_clicked`, `place_viewed` (falta la clave y el cliente)             |
-| 9    | Revisar en un iPhone real que todos los textos de permisos salgan en español                                                                 |
-| 9    | Desplegar `apps/web` en Vercel con dominio `getcrumbz.com` y actualizar Next.js (aviso de seguridad en `16.4.3`)                             |
+| 9    | Desplegar `apps/web` en Vercel con dominio `getcrumbz.com` y crear proyecto Supabase `crumbz-prod` (ver [Lanzamiento](lanzamiento.md))       |
+| 9    | Compilar con EAS (`preview` y `production`), registrar SHA-1 de Google Play App Signing e iniciar prueba cerrada (12 testers / 14 días)      |
+| 9    | Revisar en un iPhone real que todos los textos de permisos salgan en español (cuando se compre la cuenta de Apple Developer)                 |
 
 ## Verificación pendiente (no es código nuevo)
 
@@ -64,6 +63,7 @@ Se hacen en la próxima sesión con el emulador.
 
 | Fecha      | Pendiente                                                                      | Cómo se cerró                                                                                         |
 | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| 2026-12-02 | Preparación de publicación (Fase 9): mapa al crear lugar, PostHog, íconos, EAS, Next.js `16.4.6` y fichas | `MapLocationPicker`, `analytics.ts` (`/capture/`), assets de marca, `app.config.ts` `1.0.0`, `eas.json` y `docs/lanzamiento.md` |
 | 2026-11-28 | Web pública (lugar, perfil, lista, Open Graph, privacidad y términos) + enlaces en móvil | `/[city]/[placeSlug]`, `/u/[username]`, `/l/[listId]` con `opengraph-image.tsx`, `/privacidad`, `/terminos`, compartir URLs reales y enlaces legales en `sign-in.tsx` |
 | 2026-11-28 | Seguridad MVP: reportar, bloquear, eliminar cuenta (app + web) y soporte       | `safety_moderation_and_blocks`, Edge Function `delete-account`, `ReportSheet`, `/profile/blocked`, `/profile/delete-account` y `/eliminar-cuenta` |
 | 2026-11-18 | Social básico: feed, seguir, me gusta, perfiles públicos y detalle de visita   | `feed_posts`, `post_detail`, `search_profiles`, `/post/[id]`, `/user/[username]`, `/people` y Inicio  |

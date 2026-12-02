@@ -4,6 +4,14 @@ Registro breve de decisiones que no son obvias leyendo el código. Agrega una en
 
 ---
 
+### 2026-12-02 — Fase 9 (publicación, preparación de tiendas y acabado previo al lanzamiento)
+
+- **Selector de ubicación en mapa al crear lugar (`MapLocationPicker`):** usa el mismo MapLibre + OpenFreeMap de Explorar (sin dependencias nativas nuevas ni clave de Google Maps) con un pin fijo al centro y validación dentro de los límites de Venezuela; permite registrar lugares con local sin tener que estar físicamente ahí, manteniendo «Usar mi ubicación actual» como atajo de un toque.
+- **Analítica ligera vía HTTP (`/capture/` de PostHog):** cliente propio en `apps/mobile/src/lib/analytics.ts` que evita añadir un SDK nativo extra al APK/IPA y funciona como no-op silencioso hasta que se configure `EXPO_PUBLIC_POSTHOG_KEY`. Registra los eventos clave del MVP (`place_viewed`, `place_saved`, `whatsapp_clicked`, `instagram_clicked`, `directions_clicked`, `post_viewed`, `list_created`, `list_shared`, `user_followed`, `search_performed`, `ranking_viewed`).
+- **Íconos, splash y metadatos de tienda:** se reemplazaron los assets genéricos de Expo por la marca geométrica de `crumbz` («Dicho y probado»: piedra `#1C1917` / `#FAFAF9` + punto Proof Green) en ícono iOS/Play, ícono adaptativo + monocromo de Android, splash claro/oscuro y favicon web (`apps/web/app/icon.png`). `app.config.ts` sube a `1.0.0` con `runtimeVersion: { policy: 'appVersion' }` y `ITSAppUsesNonExemptEncryption: false`; `eas.json` configura canales (`development`, `preview`, `production`), `.aab` para producción y envío a la pista `internal` de Google Play.
+- **Actualización de seguridad de Next.js:** `next` y `eslint-config-next` actualizados de `16.4.3` a `16.4.6` para compilar `apps/web` sin alertas de seguridad antes de desplegar en Vercel.
+- **Guía de lanzamiento (`docs/lanzamiento.md`):** reúne los pasos de Vercel, `crumbz-prod`, EAS Build/Submit, ficha completa en español de Venezuela, tabla de Seguridad de los datos (Google Play) / Etiquetas de privacidad (Apple) y checklist de prueba cerrada (12 testers / 14 días).
+
 ### 2026-11-28 — Fase 8 (web pública, Open Graph y páginas legales)
 
 - **Rutas canónicas y helpers compartidos:** `placeWebUrl` (`/{city}/{placeSlug}`), `profileWebUrl` (`/u/{username}`), `listWebUrl` (`/l/{listId}`), `PRIVACY_URL`, `TERMS_URL` y `DELETE_ACCOUNT_URL` viven en `@crumbz/shared/src/utils/urls.ts` para que la app móvil y la web compartan exactamente los mismos enlaces.

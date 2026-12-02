@@ -10,6 +10,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 
 import { useCities, useMyProfile } from '@/features/profile/queries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 
 export const placeKeys = {
@@ -93,6 +94,7 @@ export function useSearchPlaces(input: string, cityId: number | null, delayMs = 
         max_results: 20,
       });
       if (error) throw error;
+      track('search_performed', { city_id: cityId, results_count: data.length });
       return data;
     },
   });
@@ -193,6 +195,7 @@ export function useCreatePlace() {
 // places reaches areas twice (area_id and place_service_areas): name the FK explicitly.
 const PLACE_SELECT = `
   id, slug, name, kind, service_modes, address, whatsapp, instagram, posts_count,
+  city_id, area_id,
   city:cities(name, slug),
   area:areas!places_area_id_fkey(name),
   tags:place_tags(tag:tags(name, slug)),
@@ -335,7 +338,13 @@ export function useRankedPlaces({
         p_min_raters: RANKING_MIN_RATERS,
       });
       if (error) throw error;
-      return (data ?? []) as unknown as RankedPlace[];
+      const rows = (data ?? []) as unknown as RankedPlace[];
+      track('ranking_viewed', {
+        city_id: cityId,
+        tag_slug: tagSlug ?? undefined,
+        results_count: rows.length,
+      });
+      return rows;
     },
   });
 }

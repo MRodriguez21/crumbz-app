@@ -13,6 +13,7 @@ import {
 } from '@crumbz/shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 
 import {
@@ -262,6 +263,20 @@ export async function processQueue(userId: string) {
       const latest = items.find((i) => i.id === next.id);
       if (!latest || outcome === 'discarded') continue; // Discarded while in flight.
       if (outcome === 'published') {
+        track('post_created', {
+          place_id: latest.payload.post.placeId,
+          rating: latest.payload.post.rating,
+          mode: latest.payload.post.mode,
+          photos_count: latest.payload.photos.length,
+        });
+        for (const d of latest.payload.post.dishes) {
+          if (d.recommended) {
+            track('dish_recommended', {
+              place_id: latest.payload.post.placeId,
+              dish_name: d.name,
+            });
+          }
+        }
         await persist(items.filter((i) => i.id !== next.id));
         deleteQueuedPhotos(next.id);
         onPublished?.(latest);
